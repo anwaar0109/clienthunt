@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClientHunt — Shopify Outreach Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0f;
+    --bg2:#111118;
+    --bg3:#18181f;
+    --bg4:#1f1f28;
+    --border:#2a2a38;
+    --border2:#38384a;
+    --text:#e8e8f0;
+    --muted:#7a7a95;
+    --accent:#7c6af5;
+    --accent2:#5b4de0;
+    --accent-glow:rgba(124,106,245,0.15);
+    --green:#3ecf8e;
+    --green-bg:rgba(62,207,142,0.1);
+    --amber:#f5a623;
+    --amber-bg:rgba(245,166,35,0.1);
+    --red:#f56565;
+    --red-bg:rgba(245,101,101,0.1);
+    --blue:#4fc3f7;
+    --blue-bg:rgba(79,195,247,0.1);
+    --pink:#f06292;
+    --font:'Syne',sans-serif;
+    --mono:'DM Mono',monospace;
+  }
+  body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+  /* SIDEBAR */
+  .sidebar{position:fixed;left:0;top:0;width:220px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+  .logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+  .logo-mark{font-size:18px;font-weight:800;letter-spacing:-0.5px;color:var(--text)}
+  .logo-mark span{color:var(--accent)}
+  .logo-sub{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:3px;letter-spacing:1px}
+  .nav{padding:16px 12px;flex:1}
+  .nav-label{font-size:10px;letter-spacing:2px;color:var(--muted);font-family:var(--mono);padding:0 8px;margin-bottom:8px;margin-top:16px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+  .nav-item:hover{background:var(--bg3);color:var(--text)}
+  .nav-item.active{background:var(--accent-glow);color:var(--accent);border-color:rgba(124,106,245,0.25)}
+  .nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.7}
+  .nav-item.active .nav-icon{opacity:1}
+  .sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+  .stat-pill{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+  .stat-pill-label{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:1px}
+  .stat-pill-val{font-size:20px;font-weight:700;color:var(--green);margin-top:2px}
+
+  /* MAIN */
+  .main{margin-left:220px;min-height:100vh}
+  .topbar{padding:20px 32px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .page-title{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+  .page-sub{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+  .topbar-right{display:flex;align-items:center;gap:12px}
+  .badge{font-size:11px;font-family:var(--mono);padding:4px 10px;border-radius:20px;border:1px solid}
+  .badge-green{color:var(--green);border-color:rgba(62,207,142,0.3);background:var(--green-bg)}
+  .badge-accent{color:var(--accent);border-color:rgba(124,106,245,0.3);background:var(--accent-glow)}
+
+  .content{padding:32px}
+  .page{display:none}
+  .page.active{display:block}
+
+  /* CARDS */
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px}
+  .card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .card-title{font-size:13px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-family:var(--mono)}
+
+  /* GRID */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+  /* STAT CARDS */
+  .stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px 20px}
+  .stat-label{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase}
+  .stat-val{font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-1px}
+  .stat-change{font-size:11px;font-family:var(--mono);margin-top:4px}
+
+  /* INPUTS */
+  input,select,textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:13px;border-radius:8px;padding:10px 14px;width:100%;outline:none;transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  select option{background:var(--bg3)}
+  textarea{resize:vertical;min-height:80px}
+  label{font-size:12px;color:var(--muted);font-family:var(--mono);display:block;margin-bottom:6px;letter-spacing:.5px}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .15s;border:1px solid transparent;letter-spacing:.3px}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent2)}
+  .btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--muted);border-color:var(--border)}
+  .btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+  .btn-danger{background:var(--red-bg);color:var(--red);border-color:rgba(245,101,101,0.3)}
+  .btn-danger:hover{background:rgba(245,101,101,0.2)}
+  .btn-sm{padding:6px 12px;font-size:12px}
+  .btn-green{background:var(--green-bg);color:var(--green);border-color:rgba(62,207,142,0.3)}
+  .btn-green:hover{background:rgba(62,207,142,0.2)}
+
+  /* SEARCH TOOL */
+  .platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .platform-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s;text-align:center}
+  .platform-card:hover{border-color:var(--border2)}
+  .platform-card.selected{border-color:var(--accent);background:var(--accent-glow)}
+  .platform-name{font-size:12px;font-weight:600;margin-top:6px}
+  .platform-icon{font-size:22px}
+
+  .query-output{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px;position:relative}
+  .query-text{font-family:var(--mono);font-size:12px;color:var(--blue);line-height:1.8;word-break:break-all}
+  .copy-btn{position:absolute;top:10px;right:10px;padding:4px 10px;font-size:11px;border-radius:6px;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--muted);font-family:var(--mono);transition:all .15s}
+  .copy-btn:hover{color:var(--text);border-color:var(--border2)}
+
+  /* QUERY PACK */
+  .query-pack{display:flex;flex-direction:column;gap:8px}
+  .query-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .query-item-text{font-family:var(--mono);font-size:12px;color:var(--text);line-height:1.6;flex:1}
+  .query-item-tag{font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:20px;flex-shrink:0;margin-top:2px}
+
+  /* CRM TABLE */
+  .leads-table{width:100%;border-collapse:collapse}
+  .leads-table th{font-size:10px;font-family:var(--mono);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  .leads-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+  .leads-table tr:last-child td{border-bottom:none}
+  .leads-table tr:hover td{background:var(--bg3)}
+  .status-pill{font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:20px;border:1px solid;display:inline-block}
+  .status-new{color:var(--blue);border-color:rgba(79,195,247,0.3);background:var(--blue-bg)}
+  .status-contacted{color:var(--amber);border-color:rgba(245,166,35,0.3);background:var(--amber-bg)}
+  .status-replied{color:var(--green);border-color:rgba(62,207,142,0.3);background:var(--green-bg)}
+  .status-converted{color:var(--accent);border-color:rgba(124,106,245,0.3);background:var(--accent-glow)}
+  .status-cold{color:var(--red);border-color:rgba(245,101,101,0.3);background:var(--red-bg)}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto}
+  .modal-title{font-size:17px;font-weight:700;margin-bottom:20px;letter-spacing:-.3px}
+  .form-row{margin-bottom:14px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  /* NOTES */
+  .note-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:8px}
+  .note-date{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:4px}
+  .note-text{font-size:13px;line-height:1.6}
+
+  /* FUNNEL */
+  .funnel-bar{height:40px;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;padding:0 16px;font-size:13px;font-weight:600;transition:width .5s ease;position:relative;overflow:hidden}
+  .funnel-label{position:relative;z-index:1;display:flex;justify-content:space-between;width:100%}
+
+  /* PLATFORM TABS */
+  .tabs{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:10px;margin-bottom:20px}
+  .tab{padding:8px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--muted);font-family:var(--mono)}
+  .tab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+  /* MISC */
+  .divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+  .empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+  .empty-icon{font-size:40px;margin-bottom:12px;opacity:.4}
+  .empty-text{font-size:13px}
+  .tag{display:inline-block;font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:6px;background:var(--bg4);border:1px solid var(--border);color:var(--muted);margin:2px}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .section-title{font-size:16px;font-weight:700;letter-spacing:-.3px}
+  .lead-store-link{color:var(--accent);font-family:var(--mono);font-size:12px;text-decoration:none}
+  .lead-store-link:hover{text-decoration:underline}
+  .niche-tag{font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:20px;background:var(--accent-glow);color:var(--accent);border:1px solid rgba(124,106,245,0.2)}
+  .platform-tag{font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:20px;background:var(--bg4);border:1px solid var(--border);color:var(--muted)}
+  .priority-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  .p-high{background:var(--red)}
+  .p-med{background:var(--amber)}
+  .p-low{background:var(--green)}
+  .action-row{display:flex;gap:6px;align-items:center}
+  .delete-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;border-radius:4px;transition:color .15s}
+  .delete-btn:hover{color:var(--red)}
+  .edit-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:4px;border-radius:4px;transition:color .15s}
+  .edit-btn:hover{color:var(--accent)}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--green);color:var(--green);font-family:var(--mono);font-size:12px;padding:10px 16px;border-radius:8px;z-index:999;opacity:0;transform:translateY(8px);transition:all .3s}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .search-input-wrap{position:relative}
+  .search-input-wrap input{padding-left:36px}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+  .filter-row{display:flex;gap:10px;margin-bottom:20px;align-items:center}
+  .filter-row select{width:auto;min-width:140px}
+  .filter-row .search-input-wrap{flex:1}
+  .progress-bar-wrap{background:var(--bg);border-radius:100px;height:6px;overflow:hidden;margin-top:6px}
+  .progress-bar{height:100%;border-radius:100px;transition:width .5s ease}
+  .timeline-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+  .timeline-line{width:1px;background:var(--border);flex-shrink:0;min-height:24px;margin:4px 0 4px 4px}
+  .inspiration-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s}
+  .inspiration-card:hover{border-color:var(--accent);background:var(--accent-glow)}
+  .inspiration-title{font-size:13px;font-weight:600;margin-bottom:4px}
+  .inspiration-body{font-size:12px;color:var(--muted);line-height:1.6}
+  .scrollable{max-height:320px;overflow-y:auto;padding-right:4px}
+  .scrollable::-webkit-scrollbar{width:3px}
+  .scrollable::-webkit-scrollbar-track{background:transparent}
+  .scrollable::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+  @media(max-width:900px){
+    .sidebar{width:60px}
+    .logo-mark,.logo-sub,.nav-label,.nav-item span,.sidebar-footer{display:none}
+    .main{margin-left:60px}
+    .nav-item{justify-content:center;padding:10px}
+    .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+    .platform-grid{grid-template-columns:repeat(2,1fr)}
+    .content{padding:20px}
+    .form-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Client<span>Hunt</span></div>
+    <div class="logo-sub">SHOPIFY OUTREACH</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showPage('search')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="5"/><line x1="10.5" y1="10.5" x2="14.5" y2="14.5"/></svg>
+      <span>Lead Finder</span>
+    </div>
+    <div class="nav-item" onclick="showPage('leads')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 12c0-2.2-1.8-4-4-4H6c-2.2 0-4 1.8-4 4"/><circle cx="8" cy="4" r="3"/></svg>
+      <span>My Leads</span>
+    </div>
+    <div class="nav-item" onclick="showPage('outreach')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="2"/><path d="M1 5l7 5 7-5"/></svg>
+      <span>Outreach Kit</span>
+    </div>
+    <div class="nav-label">Tools</div>
+    <div class="nav-item" onclick="showPage('analytics')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="8" width="3" height="7"/><rect x="6" y="4" width="3" height="11"/><rect x="11" y="1" width="3" height="14"/></svg>
+      <span>Analytics</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="stat-pill">
+      <div class="stat-pill-label">CONVERTED</div>
+      <div class="stat-pill-val" id="sidebar-converted">0</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="topbar-title">Dashboard</div>
+      <div class="page-sub" id="topbar-sub">Your outreach command center</div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-accent" id="total-badge">0 leads</span>
+      <span class="badge badge-green" id="active-badge">0 active</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active content" id="page-dashboard">
+    <div class="grid-4" style="margin-bottom:24px">
+      <div class="stat-card">
+        <div class="stat-label">Total Leads</div>
+        <div class="stat-val" id="stat-total" style="color:var(--text)">0</div>
+        <div class="stat-change" style="color:var(--muted)">all time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Contacted</div>
+        <div class="stat-val" id="stat-contacted" style="color:var(--amber)">0</div>
+        <div class="stat-change" style="color:var(--muted)">awaiting reply</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Replied</div>
+        <div class="stat-val" id="stat-replied" style="color:var(--blue)">0</div>
+        <div class="stat-change" style="color:var(--muted)">in conversation</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Converted</div>
+        <div class="stat-val" id="stat-converted" style="color:var(--green)">0</div>
+        <div class="stat-change" style="color:var(--muted)">closed deals</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Conversion Funnel</div>
+        <div id="funnel-wrap"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent Activity</div>
+        <div id="recent-list" class="scrollable">
+          <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No leads yet. Start hunting!</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px" class="card">
+      <div class="card-title">Quick Stats by Platform</div>
+      <div id="platform-stats-grid" class="grid-3" style="margin-top:0"></div>
+    </div>
+  </div>
+
+  <!-- LEAD FINDER -->
+  <div class="page content" id="page-search">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">1 — Choose Platform</div>
+          <div class="platform-grid">
+            <div class="platform-card selected" onclick="selectPlatform(this,'LinkedIn')" data-p="LinkedIn"><div class="platform-icon">💼</div><div class="platform-name">LinkedIn</div></div>
+            <div class="platform-card" onclick="selectPlatform(this,'X (Twitter)')" data-p="X (Twitter)"><div class="platform-icon">𝕏</div><div class="platform-name">X / Twitter</div></div>
+            <div class="platform-card" onclick="selectPlatform(this,'Instagram')" data-p="Instagram"><div class="platform-icon">📷</div><div class="platform-name">Instagram</div></div>
+            <div class="platform-card" onclick="selectPlatform(this,'Reddit')" data-p="Reddit"><div class="platform-icon">🔴</div><div class="platform-name">Reddit</div></div>
+            <div class="platform-card" onclick="selectPlatform(this,'Google')" data-p="Google"><div class="platform-icon">🔍</div><div class="platform-name">Google</div></div>
+            <div class="platform-card" onclick="selectPlatform(this,'ProductHunt')" data-p="ProductHunt"><div class="platform-icon">🚀</div><div class="platform-name">ProductHunt</div></div>
+          </div>
+
+          <div class="card-title">2 — Choose Niche</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
+            <div id="niche-grid"></div>
+            <div style="grid-column:1/-1;display:flex;gap:8px">
+              <input type="text" id="custom-niche" placeholder="Or type custom niche..." style="flex:1">
+            </div>
+          </div>
+
+          <div class="card-title">3 — Store Signals</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px" id="signal-grid"></div>
+
+          <button class="btn btn-primary" style="width:100%" onclick="generateQueries()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+            Generate Search Queries
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="query-results-card">
+          <div class="section-header">
+            <div class="card-title" style="margin-bottom:0">Generated Queries</div>
+            <button class="btn btn-ghost btn-sm" onclick="copyAllQueries()">Copy All</button>
+          </div>
+          <div id="query-results">
+            <div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Configure options and generate queries</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="card-title">How to use these queries</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.8">
+            <div style="margin-bottom:8px">① Copy a query → paste into the platform's search bar</div>
+            <div style="margin-bottom:8px">② Find stores / founders matching your niche</div>
+            <div style="margin-bottom:8px">③ Open their profile → check if they have a Shopify store</div>
+            <div>④ Add them to <b style="color:var(--text)">My Leads</b> with their info</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY LEADS CRM -->
+  <div class="page content" id="page-leads">
+    <div class="section-header">
+      <div></div>
+      <button class="btn btn-primary" onclick="openModal('add')">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Add Lead
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <div class="search-input-wrap" style="flex:1">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search leads..." id="lead-search" oninput="renderLeads()">
+      </div>
+      <select id="filter-status" onchange="renderLeads()" style="width:160px">
+        <option value="">All Statuses</option>
+        <option value="new">New</option>
+        <option value="contacted">Contacted</option>
+        <option value="replied">Replied</option>
+        <option value="converted">Converted</option>
+        <option value="cold">Cold</option>
+      </select>
+      <select id="filter-platform" onchange="renderLeads()" style="width:160px">
+        <option value="">All Platforms</option>
+        <option>LinkedIn</option>
+        <option>X (Twitter)</option>
+        <option>Instagram</option>
+        <option>Reddit</option>
+        <option>Google</option>
+        <option>Other</option>
+      </select>
+      <select id="filter-priority" onchange="renderLeads()" style="width:140px">
+        <option value="">All Priority</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Store / Contact</th>
+            <th>Niche</th>
+            <th>Platform</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Last Touch</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">No leads yet. Add your first one!</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OUTREACH KIT -->
+  <div class="page content" id="page-outreach">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Message Templates</div>
+          <div class="tabs" id="template-tabs">
+            <div class="tab active" onclick="showTemplates('cold',this)">Cold DM</div>
+            <div class="tab" onclick="showTemplates('follow',this)">Follow-up</div>
+            <div class="tab" onclick="showTemplates('value',this)">Value First</div>
+          </div>
+          <div id="template-content"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Template Variables</div>
+          <div style="font-size:12px;color:var(--muted);line-height:2;font-family:var(--mono)">
+            <div><span style="color:var(--accent)">[NAME]</span> — Their first name</div>
+            <div><span style="color:var(--accent)">[STORE]</span> — Their store name</div>
+            <div><span style="color:var(--accent)">[NICHE]</span> — Their niche</div>
+            <div><span style="color:var(--accent)">[ISSUE]</span> — Specific problem you noticed</div>
+            <div><span style="color:var(--accent)">[RESULT]</span> — Specific improvement you can deliver</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Personalize Message</div>
+          <div class="form-row"><label>Their Name</label><input type="text" id="p-name" placeholder="e.g. Sarah"></div>
+          <div class="form-row"><label>Store Name</label><input type="text" id="p-store" placeholder="e.g. UrbanThreads"></div>
+          <div class="form-row"><label>Their Niche</label><input type="text" id="p-niche" placeholder="e.g. streetwear"></div>
+          <div class="form-row"><label>Issue You Noticed</label><input type="text" id="p-issue" placeholder="e.g. slow loading hero section"></div>
+          <div class="form-row"><label>What You Can Fix</label><input type="text" id="p-result" placeholder="e.g. 2x faster load, better conversions"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="personalize()">Preview Personalized Message</button>
+        </div>
+        <div class="card" id="preview-card" style="display:none">
+          <div class="section-header" style="margin-bottom:12px">
+            <div class="card-title" style="margin-bottom:0">Preview</div>
+            <button class="btn btn-ghost btn-sm" onclick="copyPreview()">Copy</button>
+          </div>
+          <div id="preview-text" style="font-size:13px;line-height:1.8;color:var(--text);white-space:pre-wrap"></div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-title">Outreach Timing Guide</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.9">
+            <div>🕐 <b style="color:var(--text)">Best time:</b> Tue-Thu, 9-11am (their timezone)</div>
+            <div>📆 <b style="color:var(--text)">Follow-up:</b> 4-5 days after no reply</div>
+            <div>🔁 <b style="color:var(--text)">Max touches:</b> 3 messages then mark cold</div>
+            <div>💡 <b style="color:var(--text)">Tip:</b> Engage with their content first before DMing</div>
+            <div>⚡ <b style="color:var(--text)">X/Twitter:</b> Reply to their tweets → then DM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="page content" id="page-analytics">
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title">Conversion Rate by Platform</div>
+        <div id="platform-conv-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Leads by Status</div>
+        <div id="status-chart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Response Rate Tracker</div>
+      <div id="response-tracker"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add New Lead</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-grid">
+      <div class="form-row"><label>Store Name *</label><input type="text" id="f-store" placeholder="e.g. UrbanThreads"></div>
+      <div class="form-row"><label>Contact Name</label><input type="text" id="f-name" placeholder="e.g. John Smith"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Store URL</label><input type="text" id="f-url" placeholder="e.g. urbanthreads.com"></div>
+      <div class="form-row"><label>Contact Profile URL</label><input type="text" id="f-profile" placeholder="linkedin.com/in/..."></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Niche</label><input type="text" id="f-niche" placeholder="e.g. streetwear"></div>
+      <div class="form-row"><label>Found On</label>
+        <select id="f-platform">
+          <option>LinkedIn</option><option>X (Twitter)</option><option>Instagram</option>
+          <option>Reddit</option><option>Google</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Status</label>
+        <select id="f-status">
+          <option value="new">New</option>
+          <option value="contacted">Contacted</option>
+          <option value="replied">Replied</option>
+          <option value="converted">Converted</option>
+          <option value="cold">Cold</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Priority</label>
+        <select id="f-priority">
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>What Issue You Noticed</label><input type="text" id="f-issue" placeholder="e.g. outdated theme, slow load speed, poor mobile UX"></div>
+    <div class="form-row"><label>Notes</label><textarea id="f-notes" placeholder="Any additional notes about this lead..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="saveLead()">Save Lead</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEAD DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="width:580px">
+    <div id="detail-content"></div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="closeDetailModal()" style="flex:1">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const NICHES=['Fashion & Apparel','Streetwear','Home Decor','Beauty & Skincare','Fitness & Gym','Jewelry','Pet Products','Food & Beverage','Supplements','Electronics','Art & Prints','Music Merch'];
+const SIGNALS=['Outdated theme','Poor mobile UX','No cart drawer','Slow load speed','Bad product photos layout','No reviews section','Missing size guide','Weak branding','No announcement bar','Generic Dawn theme','No sticky header','Bad color scheme'];
+
+let leads=JSON.parse(localStorage.getItem('clienthunt_leads')||'[]');
+let selectedPlatform='LinkedIn';
+let selectedNiche='';
+let selectedSignals=[];
+let activeTemplate='cold';
+
+const TEMPLATES={
+  cold:[
+    {label:'Direct Value Pitch',text:`Hey [NAME],\n\nI was checking out [STORE] — love the [NICHE] angle, strong niche.\n\nOne thing I noticed: [ISSUE]. This is usually killing conversions silently.\n\nI'm a Shopify theme dev and I could fix this — [RESULT].\n\nWould you be open to a quick look? No pitch, just a free audit first.\n\n— Anwaar`},
+    {label:'Curiosity Hook',text:`[NAME], quick question —\n\nAre you happy with how [STORE] converts on mobile?\n\nI work with [NICHE] brands on Shopify and most are leaving 20-30% revenue on the table from theme issues alone.\n\nI spotted [ISSUE] on your store. Takes me 2-3 days to fix.\n\nWorth a 10min chat?\n\n— Anwaar`},
+  ],
+  follow:[
+    {label:'Gentle Nudge',text:`Hey [NAME], just circling back on my last message about [STORE].\n\nStill happy to take a look at [ISSUE] — no cost, no obligation.\n\nIf timing's off, totally fine — just let me know!\n\n— Anwaar`},
+    {label:'New Value',text:`[NAME] — one more thing I noticed on [STORE]:\n\n[ISSUE]\n\nI fixed this exact same issue for another [NICHE] store and they saw [RESULT].\n\nWould this be relevant for you?\n\n— Anwaar`},
+  ],
+  value:[
+    {label:'Free Tip First',text:`Hey [NAME],\n\nI was browsing [NICHE] stores and [STORE] stood out. Really solid product range.\n\nSmall tip: [ISSUE] — this is usually a quick win. Here's how to fix it: just go to theme editor → [RESULT]. Should take 5 mins.\n\nI do this professionally for brands. Happy to do a proper audit for free if you're interested.\n\n— Anwaar`},
+  ]
+};
+
+function init(){
+  renderNicheGrid();
+  renderSignalGrid();
+  renderLeads();
+  updateStats();
+  renderFunnel();
+  renderRecentActivity();
+  renderPlatformStats();
+  renderTemplates();
+  renderAnalytics();
+}
+
+function renderNicheGrid(){
+  const grid=document.getElementById('niche-grid');
+  grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;grid-column:1/-1';
+  grid.innerHTML=NICHES.map(n=>`<div onclick="selectNiche(this,'${n}')" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:11px;cursor:pointer;font-family:var(--mono);color:var(--muted);transition:all .15s" class="niche-opt">${n}</div>`).join('');
+}
+
+function renderSignalGrid(){
+  const grid=document.getElementById('signal-grid');
+  grid.innerHTML=SIGNALS.map(s=>`<div onclick="toggleSignal(this,'${s}')" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:11px;cursor:pointer;font-family:var(--mono);color:var(--muted);transition:all .15s" class="signal-opt">${s}</div>`).join('');
+}
+
+function selectPlatform(el,p){
+  document.querySelectorAll('.platform-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPlatform=p;
+}
+
+function selectNiche(el,n){
+  document.querySelectorAll('.niche-opt').forEach(c=>{c.style.borderColor='var(--border)';c.style.color='var(--muted)';c.style.background='var(--bg3)'});
+  el.style.borderColor='var(--accent)';el.style.color='var(--accent)';el.style.background='var(--accent-glow)';
+  selectedNiche=n;
+}
+
+function toggleSignal(el,s){
+  if(selectedSignals.includes(s)){
+    selectedSignals=selectedSignals.filter(x=>x!==s);
+    el.style.borderColor='var(--border)';el.style.color='var(--muted)';el.style.background='var(--bg3)';
+  } else {
+    if(selectedSignals.length>=4){showToast('Max 4 signals selected');return;}
+    selectedSignals.push(s);
+    el.style.borderColor='var(--green)';el.style.color='var(--green)';el.style.background='var(--green-bg)';
+  }
+}
+
+function generateQueries(){
+  const niche=document.getElementById('custom-niche').value||selectedNiche||'ecommerce';
+  const platform=selectedPlatform;
+  const queries=buildQueries(platform,niche,selectedSignals);
+  const res=document.getElementById('query-results');
+  if(!queries.length){res.innerHTML='<div class="empty-state"><div class="empty-text">Select a platform and niche first</div></div>';return;}
+  res.innerHTML=`<div class="query-pack">${queries.map(q=>`
+    <div class="query-item">
+      <div class="query-item-text">${q.text}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span class="query-item-tag" style="background:var(--accent-glow);color:var(--accent);border:1px solid rgba(124,106,245,0.2)">${q.type}</span>
+        <button class="copy-btn" style="position:static" onclick="copyText('${q.text.replace(/'/g,"\\'")}')">copy</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function buildQueries(platform,niche,signals){
+  const q=[];
+  const n=niche.toLowerCase();
+  if(platform==='LinkedIn'){
+    q.push({text:`"Shopify" "${n}" founder site:linkedin.com`,type:'founder'});
+    q.push({text:`"${n} store" "Shopify" owner CEO -job -hiring`,type:'owner'});
+    q.push({text:`"${n}" ecommerce "looking for" OR "need help" Shopify`,type:'intent'});
+    if(signals.length)q.push({text:`"${n}" Shopify "${signals[0].toLowerCase()}"`,type:'signal'});
+    q.push({text:`"${n}" brand founder "built on Shopify"`,type:'brand'});
+  } else if(platform==='X (Twitter)'){
+    q.push({text:`"${n}" store Shopify from:founder OR owner lang:en`,type:'founder'});
+    q.push({text:`"just launched" "${n}" shop Shopify`,type:'new store'});
+    q.push({text:`"${n}" "shopify" "help" OR "anyone know" OR "recommend"`,type:'pain point'});
+    q.push({text:`"${n}" myshopify.com`,type:'direct'});
+    if(signals.length)q.push({text:`"${n}" Shopify "${signals[0].toLowerCase()}" frustrated OR slow OR ugly`,type:'signal'});
+  } else if(platform==='Instagram'){
+    q.push({text:`#${n.replace(/\s/,'')}shop shopify bio link`,type:'bio search'});
+    q.push({text:`site:instagram.com "${n}" "link in bio" shopify`,type:'google dork'});
+    q.push({text:`"${n}" "shop now" myshopify.com OR shopify.com`,type:'direct'});
+  } else if(platform==='Reddit'){
+    q.push({text:`site:reddit.com "${n}" shopify theme help`,type:'reddit'});
+    q.push({text:`site:reddit.com/r/shopify "${n}" OR "${n} store"`,type:'subreddit'});
+    q.push({text:`site:reddit.com "my ${n} store" shopify "looking for"`,type:'intent'});
+  } else if(platform==='Google'){
+    q.push({text:`"${n}" site:myshopify.com`,type:'myshopify'});
+    q.push({text:`"${n} store" "powered by Shopify" -site:shopify.com`,type:'powered by'});
+    q.push({text:`"best ${n} shopify stores" 2024 OR 2025`,type:'curated list'});
+    if(signals.length)q.push({text:`"${n}" shopify "${signals[0].toLowerCase()}" -forum`,type:'signal'});
+  } else if(platform==='ProductHunt'){
+    q.push({text:`site:producthunt.com "${n}" shopify store launch`,type:'launch'});
+    q.push({text:`"${n}" "built on shopify" producthunt`,type:'ph direct'});
+  }
+  return q;
+}
+
+function copyText(t){navigator.clipboard.writeText(t);showToast('Copied!');}
+function copyAllQueries(){
+  const texts=[...document.querySelectorAll('.query-item-text')].map(el=>el.textContent).join('\n\n');
+  navigator.clipboard.writeText(texts);showToast('All queries copied!');
+}
+
+function saveLead(){
+  const id=document.getElementById('edit-id').value;
+  const lead={
+    id:id||Date.now().toString(),
+    store:document.getElementById('f-store').value.trim(),
+    name:document.getElementById('f-name').value.trim(),
+    url:document.getElementById('f-url').value.trim(),
+    profile:document.getElementById('f-profile').value.trim(),
+    niche:document.getElementById('f-niche').value.trim(),
+    platform:document.getElementById('f-platform').value,
+    status:document.getElementById('f-status').value,
+    priority:document.getElementById('f-priority').value,
+    issue:document.getElementById('f-issue').value.trim(),
+    notes:document.getElementById('f-notes').value.trim(),
+    date:id?leads.find(l=>l.id===id)?.date||new Date().toISOString():new Date().toISOString(),
+    updated:new Date().toISOString()
+  };
+  if(!lead.store){showToast('Store name is required');return;}
+  if(id){leads=leads.map(l=>l.id===id?lead:l);}
+  else{leads.unshift(lead);}
+  save();closeModal();renderLeads();updateStats();renderFunnel();renderRecentActivity();renderPlatformStats();renderAnalytics();
+  showToast(id?'Lead updated!':'Lead added!');
+}
+
+function deleteLead(id){
+  if(!confirm('Delete this lead?'))return;
+  leads=leads.filter(l=>l.id!==id);
+  save();renderLeads();updateStats();renderFunnel();renderRecentActivity();renderPlatformStats();renderAnalytics();showToast('Lead deleted');
+}
+
+function editLead(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  document.getElementById('modal-title').textContent='Edit Lead';
+  document.getElementById('edit-id').value=l.id;
+  document.getElementById('f-store').value=l.store;
+  document.getElementById('f-name').value=l.name;
+  document.getElementById('f-url').value=l.url;
+  document.getElementById('f-profile').value=l.profile;
+  document.getElementById('f-niche').value=l.niche;
+  document.getElementById('f-platform').value=l.platform;
+  document.getElementById('f-status').value=l.status;
+  document.getElementById('f-priority').value=l.priority;
+  document.getElementById('f-issue').value=l.issue;
+  document.getElementById('f-notes').value=l.notes;
+  document.getElementById('lead-modal').classList.add('open');
+}
+
+function openModal(mode){
+  document.getElementById('modal-title').textContent='Add New Lead';
+  document.getElementById('edit-id').value='';
+  ['f-store','f-name','f-url','f-profile','f-niche','f-notes','f-issue'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-status').value='new';
+  document.getElementById('f-priority').value='high';
+  document.getElementById('lead-modal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('lead-modal').classList.remove('open');}
+function closeDetailModal(){document.getElementById('detail-modal').classList.remove('open');}
+
+function renderLeads(){
+  const search=document.getElementById('lead-search').value.toLowerCase();
+  const fs=document.getElementById('filter-status').value;
+  const fp=document.getElementById('filter-platform').value;
+  const fpr=document.getElementById('filter-priority').value;
+  let filtered=leads.filter(l=>{
+    const matchSearch=!search||(l.store+l.name+l.niche+l.url).toLowerCase().includes(search);
+    const matchStatus=!fs||l.status===fs;
+    const matchPlatform=!fp||l.platform===fp;
+    const matchPriority=!fpr||l.priority===fpr;
+    return matchSearch&&matchStatus&&matchPlatform&&matchPriority;
+  });
+  const tbody=document.getElementById('leads-tbody');
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">${leads.length?'No leads match filters':'No leads yet. Start hunting!'}</div></div></td></tr>`;return;}
+  tbody.innerHTML=filtered.map(l=>`
+    <tr>
+      <td>
+        <div style="font-weight:600;font-size:13px">${l.store}</div>
+        <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:2px">${l.name||'—'}</div>
+        ${l.url?`<a href="https://${l.url.replace('https://','')}" target="_blank" class="lead-store-link">${l.url.replace('https://','').split('/')[0]}</a>`:''}
+      </td>
+      <td><span class="niche-tag">${l.niche||'—'}</span></td>
+      <td><span class="platform-tag">${l.platform}</span></td>
+      <td><span class="status-pill status-${l.status}">${l.status}</span></td>
+      <td><span class="priority-dot p-${l.priority}"></span>${l.priority}</td>
+      <td style="font-size:11px;color:var(--muted);font-family:var(--mono)">${formatDate(l.updated||l.date)}</td>
+      <td>
+        <div class="action-row">
+          <button class="edit-btn" onclick="editLead('${l.id}')" title="Edit">✏️</button>
+          <button class="btn btn-sm btn-ghost" onclick="quickStatus('${l.id}')" style="font-size:10px;padding:4px 8px">Update</button>
+          <button class="delete-btn" onclick="deleteLead('${l.id}')" title="Delete">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function quickStatus(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  const order=['new','contacted','replied','converted','cold'];
+  const curr=order.indexOf(l.status);
+  l.status=order[(curr+1)%order.length];
+  l.updated=new Date().toISOString();
+  save();renderLeads();updateStats();renderFunnel();renderAnalytics();
+  showToast(`Status → ${l.status}`);
+}
+
+function updateStats(){
+  const total=leads.length;
+  const contacted=leads.filter(l=>l.status==='contacted').length;
+  const replied=leads.filter(l=>l.status==='replied').length;
+  const converted=leads.filter(l=>l.status==='converted').length;
+  const active=leads.filter(l=>['contacted','replied'].includes(l.status)).length;
+  document.getElementById('stat-total').textContent=total;
+  document.getElementById('stat-contacted').textContent=contacted;
+  document.getElementById('stat-replied').textContent=replied;
+  document.getElementById('stat-converted').textContent=converted;
+  document.getElementById('sidebar-converted').textContent=converted;
+  document.getElementById('total-badge').textContent=total+' leads';
+  document.getElementById('active-badge').textContent=active+' active';
+}
+
+function renderFunnel(){
+  const stages=[
+    {label:'Total Leads',key:'all',color:'var(--accent)'},
+    {label:'Contacted',key:'contacted',color:'var(--amber)'},
+    {label:'Replied',key:'replied',color:'var(--blue)'},
+    {label:'Converted',key:'converted',color:'var(--green)'},
+  ];
+  const counts={
+    all:leads.length,
+    contacted:leads.filter(l=>['contacted','replied','converted'].includes(l.status)).length,
+    replied:leads.filter(l=>['replied','converted'].includes(l.status)).length,
+    converted:leads.filter(l=>l.status==='converted').length,
+  };
+  const max=Math.max(counts.all,1);
+  const wrap=document.getElementById('funnel-wrap');
+  wrap.innerHTML=stages.map(s=>{
+    const count=counts[s.key];
+    const pct=Math.round((count/max)*100);
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span style="color:var(--muted)">${s.label}</span>
+        <span style="font-family:var(--mono);color:${s.color}">${count}</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:${pct}%;background:${s.color}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRecentActivity(){
+  const recent=leads.slice(0,6);
+  const el=document.getElementById('recent-list');
+  if(!recent.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No leads yet. Start hunting!</div></div>';return;}
+  el.innerHTML=recent.map(l=>`
+    <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:32px;height:32px;border-radius:8px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">
+        ${platformIcon(l.platform)}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.store}</div>
+        <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">${l.niche||''} · ${formatDate(l.date)}</div>
+      </div>
+      <span class="status-pill status-${l.status}" style="align-self:center">${l.status}</span>
+    </div>`).join('');
+}
+
+function renderPlatformStats(){
+  const platforms=['LinkedIn','X (Twitter)','Instagram','Reddit','Google','Other'];
+  const grid=document.getElementById('platform-stats-grid');
+  grid.innerHTML=platforms.map(p=>{
+    const pLeads=leads.filter(l=>l.platform===p);
+    const conv=pLeads.filter(l=>l.status==='converted').length;
+    return `<div class="stat-card" style="cursor:pointer" onclick="filterByPlatform('${p}')">
+      <div style="font-size:18px;margin-bottom:4px">${platformIcon(p)}</div>
+      <div class="stat-label">${p}</div>
+      <div style="font-size:20px;font-weight:700;color:var(--text)">${pLeads.length}</div>
+      <div style="font-size:11px;font-family:var(--mono);color:var(--green);margin-top:2px">${conv} converted</div>
+    </div>`;
+  }).join('');
+}
+
+function filterByPlatform(p){
+  showPage('leads');
+  document.getElementById('filter-platform').value=p;
+  renderLeads();
+}
+
+function platformIcon(p){
+  const icons={'LinkedIn':'💼','X (Twitter)':'𝕏','Instagram':'📷','Reddit':'🔴','Google':'🔍','ProductHunt':'🚀'};
+  return icons[p]||'🌐';
+}
+
+function renderTemplates(){
+  const content=document.getElementById('template-content');
+  const tpls=TEMPLATES[activeTemplate]||[];
+  content.innerHTML=tpls.map((t,i)=>`
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:11px;font-family:var(--mono);color:var(--accent)">${t.label}</span>
+        <button class="btn btn-ghost btn-sm" onclick="copyText(\`${t.text.replace(/`/g,'\\`')}\`)">Copy</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:pre-wrap">${t.text}</div>
+    </div>`).join('');
+}
+
+function showTemplates(type,el){
+  activeTemplate=type;
+  document.querySelectorAll('#template-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTemplates();
+}
+
+function personalize(){
+  const name=document.getElementById('p-name').value||'[NAME]';
+  const store=document.getElementById('p-store').value||'[STORE]';
+  const niche=document.getElementById('p-niche').value||'[NICHE]';
+  const issue=document.getElementById('p-issue').value||'[ISSUE]';
+  const result=document.getElementById('p-result').value||'[RESULT]';
+  const tpl=TEMPLATES[activeTemplate][0]?.text||'';
+  const preview=tpl.replace(/\[NAME\]/g,name).replace(/\[STORE\]/g,store).replace(/\[NICHE\]/g,niche).replace(/\[ISSUE\]/g,issue).replace(/\[RESULT\]/g,result);
+  document.getElementById('preview-text').textContent=preview;
+  document.getElementById('preview-card').style.display='block';
+}
+
+function copyPreview(){
+  const t=document.getElementById('preview-text').textContent;
+  navigator.clipboard.writeText(t);showToast('Message copied!');
+}
+
+function renderAnalytics(){
+  const platforms=['LinkedIn','X (Twitter)','Instagram','Reddit','Google','Other'];
+  const convChart=document.getElementById('platform-conv-chart');
+  convChart.innerHTML=platforms.map(p=>{
+    const pLeads=leads.filter(l=>l.platform===p);
+    const rate=pLeads.length?Math.round((pLeads.filter(l=>l.status==='converted').length/pLeads.length)*100):0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+        <span style="color:var(--muted)">${platformIcon(p)} ${p}</span>
+        <span style="font-family:var(--mono);color:var(--green)">${rate}%</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${rate}%;background:var(--green)"></div></div>
+    </div>`;
+  }).join('');
+
+  const statuses=['new','contacted','replied','converted','cold'];
+  const colors={'new':'var(--blue)','contacted':'var(--amber)','replied':'var(--blue)','converted':'var(--green)','cold':'var(--red)'};
+  const statusChart=document.getElementById('status-chart');
+  statusChart.innerHTML=statuses.map(s=>{
+    const count=leads.filter(l=>l.status===s).length;
+    const pct=leads.length?Math.round((count/leads.length)*100):0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+        <span class="status-pill status-${s}">${s}</span>
+        <span style="font-family:var(--mono);color:${colors[s]}">${count}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%;background:${colors[s]}"></div></div>
+    </div>`;
+  }).join('');
+
+  const resp=document.getElementById('response-tracker');
+  const contacted=leads.filter(l=>['contacted','replied','converted'].includes(l.status)).length;
+  const replied=leads.filter(l=>['replied','converted'].includes(l.status)).length;
+  const responseRate=contacted?Math.round((replied/contacted)*100):0;
+  const convRate=contacted?Math.round((leads.filter(l=>l.status==='converted').length/contacted)*100):0;
+  resp.innerHTML=`
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-label">CONTACTED</div><div class="stat-val" style="color:var(--amber);font-size:24px">${contacted}</div></div>
+      <div class="stat-card"><div class="stat-label">RESPONSE RATE</div><div class="stat-val" style="color:var(--blue);font-size:24px">${responseRate}%</div></div>
+      <div class="stat-card"><div class="stat-label">CLOSE RATE</div><div class="stat-val" style="color:var(--green);font-size:24px">${convRate}%</div></div>
+    </div>
+    <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.8;font-family:var(--mono)">
+      ${contacted<5?'📊 Add more leads and track outreach to see your performance metrics':'📊 Keep going — industry avg response rate is 10-20%. You can beat that with personalized outreach.'}
+    </div>`;
+}
+
+const PAGE_META={
+  dashboard:{title:'Dashboard',sub:'Your outreach command center'},
+  search:{title:'Lead Finder',sub:'Generate targeted search queries'},
+  leads:{title:'My Leads',sub:'Track and manage your pipeline'},
+  outreach:{title:'Outreach Kit',sub:'Templates and personalization tools'},
+  analytics:{title:'Analytics',sub:'Track your performance'},
+};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelector(`[onclick="showPage('${id}')"]`).classList.add('active');
+  const meta=PAGE_META[id];
+  document.getElementById('topbar-title').textContent=meta.title;
+  document.getElementById('topbar-sub').textContent=meta.sub;
+  if(id==='analytics'){renderAnalytics();}
+  if(id==='dashboard'){renderFunnel();renderRecentActivity();renderPlatformStats();}
+}
+
+function formatDate(iso){
+  if(!iso)return'—';
+  const d=new Date(iso);
+  const diff=Date.now()-d;
+  if(diff<86400000)return'Today';
+  if(diff<172800000)return'Yesterday';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+function save(){localStorage.setItem('clienthunt_leads',JSON.stringify(leads));}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+document.getElementById('lead-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this)closeDetailModal();});
+
+init();
+</script>
+</body>
+</html>
